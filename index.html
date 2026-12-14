@@ -3,923 +3,431 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Pul yeg'ish</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Pul yig'ish</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>
-window.onerror = function(msg, url, line, col, error){
-  var app = document.getElementById('app');
-  if(app){
-    app.innerHTML = '<div style="padding:20px;color:#E2685A;font-family:monospace;font-size:13px;white-space:pre-wrap;">Xatolik chiqdi:\n\n' + msg + '\n\nQator: ' + line + '</div>';
-  }
-};
-</script>
 <style>
-  :root{
-    --bg:#16181C;
-    --surface:#1E2126;
-    --surface-2:#282C33;
-    --ink:#F3F4F6;
-    --ink-soft:#A6ACB6;
-    --gold:#E0B268;
-    --gold-soft:rgba(224,178,104,0.16);
-    --paid:#5BCB98;
-    --paid-soft:rgba(91,203,152,0.16);
-    --pending:#EA7767;
-    --pending-soft:rgba(234,119,103,0.16);
-    --border:#2E323A;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Inter',sans-serif;
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    -webkit-font-smoothing:antialiased;
-    line-height:1.45;
-    position:relative;
-    overflow-x:hidden;
-  }
-  .orb{
-    position:fixed;
-    border-radius:50%;
-    filter:blur(70px);
-    pointer-events:none;
-    z-index:0;
-  }
-  .orb-1{width:280px;height:280px;background:var(--gold);opacity:0.30;top:-90px;left:-70px;}
-  .orb-2{width:240px;height:240px;background:var(--paid);opacity:0.24;bottom:6%;right:-80px;}
-  .orb-3{width:220px;height:220px;background:var(--pending);opacity:0.16;top:38%;left:55%;}
-  @keyframes float1{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(18px,26px); } }
-  @keyframes float2{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-22px,-16px); } }
-  @keyframes float3{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(14px,-20px); } }
-  .orb-1{ animation:float1 11s ease-in-out infinite; }
-  .orb-2{ animation:float2 13s ease-in-out infinite; }
-  .orb-3{ animation:float3 9s ease-in-out infinite; }
-  .app{
-    width:100%;
-    max-width:460px;
-    min-height:100vh;
-    background:transparent;
-    display:flex;
-    flex-direction:column;
-    padding:26px 18px 40px;
-    position:relative;
-    z-index:1;
-  }
-
-  header{margin-bottom:20px;position:relative;}
-  h1{
-    font-family:'Fraunces',serif;
-    font-weight:600;
-    font-size:32px;
-    margin:0 0 6px;
-    letter-spacing:-0.015em;
-    background:linear-gradient(100deg, var(--gold) 0%, #F0D9A8 35%, var(--paid) 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-  .subtitle{color:var(--ink-soft);font-size:14.5px;margin:0;font-variant-numeric:tabular-nums;line-height:1.5;}
-  .header-links{display:flex;gap:10px;margin-top:12px;}
-  .icon-btn{
-    display:flex;align-items:center;justify-content:center;
-    width:40px;height:40px;border-radius:12px;flex-shrink:0;
-    border:1px solid rgba(255,255,255,0.08);
-    background:rgba(30,33,38,0.55);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    color:var(--ink-soft);cursor:pointer;
-  }
-  .icon-btn svg{width:19px;height:19px;}
-  .icon-btn.on{
-    color:var(--gold);border-color:rgba(224,178,104,0.4);background:var(--gold-soft);
-  }
-  .icon-btn:active{transform:scale(0.94);}
-  .link-btn{
-    border:none;background:none;color:var(--ink-soft);font-size:13px;
-    text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;
-  }
-
-  .tabs-row{
-    display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;
-  }
-  .tabs-row::-webkit-scrollbar{display:none;}
-  .tab-btn{
-    flex-shrink:0;border:1px solid rgba(255,255,255,0.08);background:rgba(30,33,38,0.55);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink-soft);
-    font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;
-    white-space:nowrap;font-variant-numeric:tabular-nums;
-  }
-  .tab-btn.active{background:var(--gold);color:#231A0B;border-color:var(--gold);box-shadow:0 4px 14px rgba(224,178,104,0.3);}
-  .tab-btn.add-tab{background:transparent;color:var(--gold);border:1px dashed var(--gold);}
-
-  .card{
-    background:rgba(30,33,38,0.55);
-    -webkit-backdrop-filter:blur(20px);
-    backdrop-filter:blur(20px);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:20px;
-    padding:18px;
-    margin-bottom:14px;
-    box-shadow:
-      0 1px 0 rgba(255,255,255,0.05) inset,
-      0 14px 34px rgba(0,0,0,0.35);
-    position:relative;
-  }
-  .card::before{
-    content:"";
-    position:absolute;
-    top:0;left:18px;right:18px;height:1px;
-    background:linear-gradient(90deg, transparent, rgba(224,178,104,0.5), transparent);
-  }
-
-  .target-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-  .target-label{font-size:13px;color:var(--ink-soft);}
-  .target-value{
-    font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--gold);
-    display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;
-  }
-  .target-value input{
-    font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--gold);
-    border:none;background:transparent;width:130px;text-align:right;outline:none;
-    border-bottom:1px solid var(--gold);
-  }
-  .btn-row{display:flex;gap:8px;}
-  .edit-btn{
-    border:none;background:var(--gold-soft);color:var(--gold);font-size:13px;font-weight:600;
-    padding:7px 12px;border-radius:8px;cursor:pointer;
-  }
-  .remove-campaign-btn{
-    border:none;background:var(--pending-soft);color:var(--pending);font-size:13px;font-weight:600;
-    padding:7px 12px;border-radius:8px;cursor:pointer;
-  }
-  .edit-btn:active,.remove-campaign-btn:active{opacity:0.7;}
-
-  .progress-card{padding:18px;}
-  .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
-  .progress-sum{font-family:'Fraunces',serif;font-size:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;}
-  .progress-sum .of{font-size:13px;color:var(--ink-soft);font-weight:400;font-family:'Inter',sans-serif;}
-  .progress-people{font-size:13px;color:var(--ink-soft);}
-  .bar{height:8px;background:var(--surface-2);border-radius:5px;overflow:hidden;}
-  .bar-fill{
-    height:100%;background:linear-gradient(90deg,#3AA476,var(--paid));border-radius:5px;
-    transition:width 0.4s ease;box-shadow:0 0 10px rgba(91,203,152,0.45);
-  }
-
-  .report-row{
-    display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);
-  }
-  .report-row:last-of-type{border-bottom:none;}
-  .report-row .rname{font-weight:600;font-size:14px;}
-  .report-row .rsub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
-  .report-row .rval{font-family:'Fraunces',serif;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums;}
-  .report-total{
-    display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:2px;
-  }
-  .report-total .label{font-weight:700;font-size:15px;}
-  .report-total .value{font-family:'Fraunces',serif;font-size:19px;font-weight:600;color:var(--paid);font-variant-numeric:tabular-nums;}
-  .report-total .value .of{font-size:13px;color:var(--ink-soft);font-weight:400;font-family:'Inter',sans-serif;}
-
-  .search-wrap{margin-bottom:10px;}
-  .search-input{
-    width:100%;border:1px solid rgba(255,255,255,0.08);background:rgba(30,33,38,0.5);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;
-    padding:12px 14px;font-size:14px;font-family:'Inter',sans-serif;outline:none;color:var(--ink);
-  }
-  .search-input::placeholder{color:var(--ink-soft);}
-  .search-input:focus{border-color:var(--gold);}
-
-  .list-label{font-size:13px;color:var(--ink-soft);margin:8px 2px 10px;display:flex;justify-content:space-between;align-items:center;}
-  .add-person-toggle{
-    border:none;background:none;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;padding:0;
-  }
-
-  .person{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:14px 4px;border-bottom:1px solid var(--border);
-  }
-  .person-left{display:flex;align-items:center;gap:11px;min-width:0;}
-  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--pending);}
-  .dot.paid{background:var(--paid);}
-  .person-name{font-size:15.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .status-btn{
-    border:none;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;
-    white-space:nowrap;flex-shrink:0;
-  }
-  .status-btn.pending{background:var(--pending-soft);color:var(--pending);}
-  .status-btn.paid{background:var(--paid-soft);color:var(--paid);}
-  .status-btn:active{opacity:0.7;}
-  .delete-btn{
-    border:none;background:none;color:var(--ink-soft);font-size:19px;cursor:pointer;
-    padding:0 0 0 8px;line-height:1;flex-shrink:0;
-  }
-
-  .icon-btn.small{
-    width:32px;height:32px;border-radius:9px;margin-left:6px;background:transparent;
-    border:none;color:var(--ink-soft);
-  }
-  .icon-btn.small svg{width:16px;height:16px;}
-  .edit-name-input{
-    flex:1;border:none;border-bottom:1.5px solid var(--gold);background:transparent;
-    color:var(--ink);font-size:15.5px;font-weight:500;padding:4px 2px;outline:none;
-    font-family:'Inter',sans-serif;
-  }
-
-  .notepad-textarea{
-    width:100%;min-height:96px;border:1px solid rgba(255,255,255,0.08);
-    background:rgba(0,0,0,0.15);border-radius:12px;padding:12px 13px;
-    font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);outline:none;
-    resize:vertical;line-height:1.5;
-  }
-  .notepad-textarea::placeholder{color:var(--ink-soft);}
-  .notepad-label{font-size:13px;color:var(--ink-soft);margin-bottom:8px;}
-
-  .empty{text-align:center;color:var(--ink-soft);font-size:14px;padding:28px 10px;}
-
-  .add-campaign-form{display:flex;gap:8px;margin-bottom:14px;}
-  .add-campaign-form input{
-    flex:1;border:1px solid var(--gold);background:var(--surface);border-radius:12px;
-    padding:10px 12px;font-size:14px;outline:none;color:var(--ink);
-  }
-  .add-campaign-form button{
-    border:none;background:var(--gold);color:#231A0B;font-size:13px;font-weight:700;
-    padding:0 16px;border-radius:12px;cursor:pointer;box-shadow:0 4px 14px rgba(224,178,104,0.3);
-  }
-
-  .add-person-form{display:flex;gap:8px;margin-bottom:14px;}
-  .add-person-form input{
-    flex:1;border:1px solid var(--gold);background:var(--surface);border-radius:12px;
-    padding:11px 13px;font-size:14.5px;outline:none;color:var(--ink);
-  }
-  .add-person-form button{
-    border:none;background:var(--gold);color:#231A0B;font-size:13px;font-weight:700;
-    padding:0 16px;border-radius:12px;cursor:pointer;box-shadow:0 4px 14px rgba(224,178,104,0.3);
-  }
-
-  .confetti-piece{
-    position:fixed;top:-14px;width:8px;height:14px;z-index:9999;border-radius:2px;
-    animation:confettiFall 2.3s ease-in forwards;pointer-events:none;
-  }
-  @keyframes confettiFall{
-    to{ transform:translateY(112vh) rotate(400deg); opacity:0.25; }
-  }
-
-  .loading{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:90px 0;color:var(--ink-soft);font-size:14px;
-  }
-  .spinner{
-    width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--gold);
-    border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:14px;
-  }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-
-  @keyframes fadeIn{
-    from{ opacity:0; transform:translateY(5px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  .person{ animation:fadeIn 0.22s ease; }
-
-  @keyframes pop{
-    0%{ transform:scale(0.55); }
-    60%{ transform:scale(1.18); }
-    100%{ transform:scale(1); }
-  }
-  .dot.paid{ animation:pop 0.3s ease; }
-  .status-btn.paid{ animation:pop 0.22s ease; }
-
-  .tab-btn, .status-btn, .link-btn, .add-person-toggle, .edit-btn, .remove-campaign-btn, .delete-btn{
-    transition:transform 0.12s ease, opacity 0.12s ease;
-  }
-  .tab-btn:active, .status-btn:active, .edit-btn:active, .remove-campaign-btn:active{
-    transform:scale(0.96);
-  }
+:root{--bg:#061F1D;--surface:#0E302C;--deep:#041513;--ink:#F7F5FF;--soft:#9DBDB5;--border:#1F4A43;--gold:#F5C76B;--paid:#3BE3A4;--paid-soft:rgba(59,227,164,.15);--pending:#FF6F86;--pending-soft:rgba(255,111,134,.15);}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;color:var(--ink);font-family:'Manrope',sans-serif;line-height:1.45;background:radial-gradient(120% 60% at 50% 0%,#11554A,var(--bg) 65%) fixed var(--bg);}
+.app{width:100%;max-width:460px;padding:24px 16px calc(40px + env(safe-area-inset-bottom));}
+input,textarea,button{font-family:'Manrope',sans-serif;color:var(--ink);}
+button{cursor:pointer;border:none;font-weight:700;}
+button:active{transform:scale(.96);}
+h1,.big,.rval{font-family:'Unbounded',sans-serif;}
+h1{font-size:28px;margin:0 0 6px;}
+.sub,.soft{color:var(--soft);font-size:13px;margin:0;}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.icons{display:flex;gap:8px;margin:14px 0 18px;}
+.icon{width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:18px;}
+.icon.on{border-color:var(--gold);}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;}
+.tab{flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 18px;}
+.tab.active{background:var(--gold);color:#241800;box-shadow:0 4px 0 #B4893A;}
+.tab.add{background:none;border:1px dashed var(--gold);color:var(--gold);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:14px;}
+.hero{padding-top:0;overflow:hidden;background:linear-gradient(150deg,#137563,#0B3B34 70%);border-color:#2A8A75;}
+.hero::before{content:"";display:block;height:16px;margin:0 -18px 20px;background:repeating-linear-gradient(90deg,#F5C76B 0 14px,#FF6F86 14px 22px,#061F1D 22px 26px,#3BE3A4 26px 40px,#F7F5FF 40px 44px,#2FC7C0 44px 58px);}
+.pct{font-size:52px;line-height:1;color:var(--gold);margin-bottom:8px;}
+.sum{font-size:18px;}
+.bar{height:16px;border-radius:10px;background:var(--deep);overflow:hidden;margin-top:14px;}
+.fill{height:100%;border-radius:10px;background:repeating-linear-gradient(-45deg,#3BE3A4 0 10px,#2BC78D 10px 20px);}
+.value{font-size:20px;color:var(--gold);margin:4px 0;}
+.gold{background:var(--gold);color:#241800;border-radius:12px;padding:10px 14px;}
+.red{background:var(--pending-soft);color:var(--pending);border-radius:12px;padding:10px 14px;}
+.field{flex:1;width:100%;min-width:0;background:var(--deep);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:16px;outline:none;}
+.field:focus{border-color:var(--gold);}
+textarea.field{min-height:96px;resize:vertical;}
+.form{display:flex;gap:8px;margin-bottom:14px;}
+.link{background:none;color:var(--gold);padding:0;}
+.label{margin:14px 2px 10px;}
+.report{padding:9px 0;border-bottom:1px solid var(--border);}
+.rval{color:var(--gold);}
+#peopleList{counter-reset:odam;}
+.person{counter-increment:odam;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:10px;margin-bottom:8px;}
+.left{display:flex;align-items:center;gap:10px;min-width:0;}
+.num{width:38px;height:38px;flex-shrink:0;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--pending-soft);color:var(--pending);font:700 13px 'Unbounded',sans-serif;}
+.num::after{content:counter(odam);}
+.name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.status{flex-shrink:0;border-radius:12px;padding:9px 11px;font-size:13px;background:none;color:var(--pending);box-shadow:inset 0 0 0 1.5px var(--pending);}
+.person.paid{background:linear-gradient(90deg,var(--paid-soft),var(--surface) 60%);border-color:rgba(59,227,164,.35);}
+.paid .num{background:var(--paid);color:#06291C;}
+.paid .num::after{content:"✓";font-size:17px;}
+.paid .status{background:var(--paid-soft);color:var(--paid);box-shadow:none;}
+.mini{background:none;color:var(--soft);font-size:18px;padding:4px 6px;}
+.back{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#FFE3A3,#F5C76B 55%,#E5A93F);color:#2A1C00;border-radius:999px;padding:8px 22px 8px 8px;font-size:16px;font-weight:800;margin-bottom:18px;box-shadow:0 6px 22px rgba(245,199,107,.4);}
+.back span{width:32px;height:32px;border-radius:50%;background:#062A24;color:#F5C76B;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.top{text-align:center;padding:10px 0 22px;}
+.coin{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 20px 'Unbounded',sans-serif;color:#6B4A0C;background:radial-gradient(circle at 35% 30%,#FFF0C4,#F5C76B 55%,#C58F2C);box-shadow:inset 0 0 0 5px rgba(255,255,255,.25),0 10px 30px rgba(245,199,107,.35);}
+.total{position:relative;text-align:center;border-radius:26px;padding:20px;margin-bottom:24px;background:linear-gradient(145deg,#15806B,#0B3B34);border:1px solid rgba(245,199,107,.45);box-shadow:0 16px 36px rgba(0,0,0,.35);}
+.total .big{font-size:27px;color:#FFE3A3;margin:6px 0 2px;}
+.camp{position:relative;margin-bottom:14px;}
+.pick{display:block;width:100%;text-align:left;border-radius:22px;padding:18px 18px 16px;background:linear-gradient(135deg,#FFF6DF,#F3DCA6);color:#0A332C;box-shadow:0 10px 24px rgba(0,0,0,.3);}
+.pick b{display:block;font:700 23px 'Unbounded',sans-serif;margin-bottom:14px;padding-right:36px;}
+.pick .bar{height:8px;margin:0 0 9px;background:rgba(10,51,44,.15);}
+.pick .fill{background:linear-gradient(90deg,#0E7A63,#22B98F);}
+.pick .row{font-size:13px;color:#3F6158;}
+.del{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(10,51,44,.09);color:#0A332C;font-size:18px;}
+.wide{width:100%;padding:14px;border-radius:16px;margin-bottom:14px;}
+.dashed{background:none;border:1px dashed var(--gold);color:var(--gold);}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,14,12,.85);display:flex;align-items:flex-start;justify-content:center;padding:18vh 20px 0;}
+.modal .card{width:100%;max-width:360px;}
+.empty{text-align:center;color:var(--soft);padding:40px 10px;}
+.confetti{position:fixed;top:-14px;width:8px;height:14px;z-index:99;animation:fall 2.3s ease-in forwards;pointer-events:none;}
+@keyframes fall{to{transform:translateY(112vh) rotate(400deg);opacity:.25;}}
+.app{position:relative;z-index:1;}
+.rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.bill{position:absolute;top:-60px;width:54px;height:28px;border-radius:5px;background:linear-gradient(135deg,#7FD6A4,#2E9C6C);box-shadow:inset 0 0 0 2px #2E9C6C,inset 0 0 0 4px rgba(255,255,255,.45);opacity:.3;animation:rain linear infinite;}
+.bill::after{content:"";position:absolute;left:19px;top:6px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);}
+.bill.c{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF0C4,#F5C76B 55%,#C58F2C);box-shadow:none;opacity:.45;}
+.bill.c::after{display:none;}
+@keyframes rain{0%{transform:translate(0,0) rotate(-25deg) rotateY(0);}50%{transform:translate(28px,55vh) rotate(20deg) rotateY(180deg);}100%{transform:translate(-10px,115vh) rotate(-25deg) rotateY(360deg);}}
+.wallet{display:block;width:112px;height:100px;margin:0 auto 10px;filter:drop-shadow(0 12px 18px rgba(245,199,107,.35));animation:bob 3.5s ease-in-out infinite;}
+@keyframes bob{50%{transform:translateY(-7px);}}
+.group{display:flex;justify-content:space-between;font-weight:800;margin:18px 4px 10px;color:var(--pending);}
+.group.ok{color:var(--paid);}
+.num{border-radius:50%;width:42px;height:42px;font-size:16px;background:linear-gradient(145deg,#FFE3A3,#E5A93F);color:#3A2800;}
+.num::after,.paid .num::after{content:none;}
+.paid .num{background:linear-gradient(145deg,#7CF2C4,#22B98F);}
+.left{flex:1;}
+.name{white-space:normal;overflow-wrap:anywhere;font-size:15px;}
+@media (prefers-reduced-motion:reduce){.rain{display:none;}.wallet{animation:none;}}
 </style>
 </head>
 <body>
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
-<div class="app" id="app">
-  <div class="loading" id="loading"><div class="spinner"></div>Yuklanmoqda...</div>
-</div>
-
+<div class="rain" id="rain"></div>
+<div class="app" id="app"><div class="empty">Yuklanmoqda...</div></div>
 <script>
 const STORAGE_KEY = 'yigim-data';
+const DEFAULT_NAMES = ["Mavzunaxon","Solihabonu","Qudratjon","Muxarramoy","Fayzulloh","Gulira'no","Maxfiratoy","Mavludaxon","Farzonaxon","Muhammadali","Nafisaxon","Barhayotjon","Zilolaxon","Rayhona","Zilolaxon","Mohinur","Kumushbibi","Robiyaxon","Mohlaroy","Muhammaddiyor","Mubinaxon","Abubakr","Saidolimxon","Abdulbori","Abduqahhor","Abdusalom","Abdurahmon","Bibisora","Muhammadsaid","Oyazimxon","Muslimaxon","Zuhriddin","Solihabonu","Muazina","Muhammadaziz"];
 
-const DEFAULT_NAMES = [
-  "Mavzunaxon","Solihabonu","Qudratjon","Muxarramoy","Fayzulloh","Gulira'no",
-  "Maxfiratoy","Mavludaxon","Farzonaxon","Muhammadali","Nafisaxon","Barhayotjon",
-  "Zilolaxon","Rayhona","Zilolaxon","Mohinur","Kumushbibi","Robiyaxon","Mohlaroy",
-  "Muhammaddiyor","Mubinaxon","Abubakr","Saidolimxon","Abdulbori","Abduqahhor",
-  "Abdusalom","Abdurahmon","Bibisora","Muhammadsaid","Oyazimxon","Muslimaxon",
-  "Zuhriddin","Solihabonu","Muazina","Muhammadaziz"
-];
+let personId = null, page = 'home', data = null, query = '', addCamp = false, addMan = false, notes = false, stats = false, editTarget = false, editId = null, timer = null;
 
-let data = null;
-let loaded = false;
-let searchQuery = '';
-let showAddCampaignForm = false;
-let showAddPersonForm = false;
-let showNotepad = false;
-let notesSaveTimer = null;
-let editingTarget = false;
-let editingPersonId = null;
-let showStats = false;
-
-const inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage);
-if(window.Telegram && window.Telegram.WebApp){
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
-  try{ window.Telegram.WebApp.setHeaderColor('#15171B'); }catch(e){}
-  try{ window.Telegram.WebApp.setBackgroundColor('#15171B'); }catch(e){}
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTelegram = !!(tg && tg.CloudStorage && tg.platform !== 'unknown');
+if(tg){
+  tg.ready(); tg.expand();
+  try{ tg.setHeaderColor('#11554A'); tg.setBackgroundColor('#061F1D'); }catch(e){}
 }
-
-function haptic(kind){
-  try{
-    const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
-    if(!hf) return;
-    if(kind === 'success' || kind === 'warning' || kind === 'error') hf.notificationOccurred(kind);
-    else hf.impactOccurred(kind || 'light');
-  }catch(e){}
+function haptic(k){
+  try{ k === 'success' || k === 'warning' || k === 'error' ? tg.HapticFeedback.notificationOccurred(k) : tg.HapticFeedback.impactOccurred(k || 'light'); }catch(e){}
 }
-
-function formatSum(n){
-  return Number(n || 0).toLocaleString('ru-RU').replace(/,/g,' ') + " so'm";
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('ru-RU').replace(/,/g,' ') + " so'm";
+function esc(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML.replace(/"/g,'&quot;');
 }
 
 function defaultData(){
-  const campaignId = 'c1';
-  const people = DEFAULT_NAMES.map((name, i) => ({ id: 'p' + i, name: name }));
-  return {
-    campaigns: [{ id: campaignId, amount: 50000 }],
-    activeCampaignId: campaignId,
-    people: people,
-    payments: { [campaignId]: {} },
-    notes: ''
-  };
+  return { campaigns:[{id:'c1',amount:50000}], activeCampaignId:'c1', people:DEFAULT_NAMES.map((name,i)=>({id:'p'+i,name})), payments:{c1:{}}, notes:'' };
 }
-
-// Eski (bitta to'lov turli) formatdagi ma'lumotni yangi (bir nechta tur) formatga o'tkazish
 function migrate(old){
   if(old && old.campaigns){
     if(typeof old.notes !== 'string') old.notes = '';
     return old;
   }
   if(old && old.people){
-    const campaignId = 'c1';
-    const payments = { [campaignId]: {} };
-    (old.people || []).forEach(p => {
-      if(p.paid) payments[campaignId][p.id] = true;
-    });
-    return {
-      campaigns: [{ id: campaignId, amount: old.target || 0 }],
-      activeCampaignId: campaignId,
-      people: (old.people || []).map(p => ({ id: p.id, name: p.name })),
-      payments: payments,
-      notes: ''
-    };
+    const payments = {c1:{}};
+    old.people.forEach(p => { if(p.paid) payments.c1[p.id] = true; });
+    return { campaigns:[{id:'c1',amount:old.target||0}], activeCampaignId:'c1', people:old.people.map(p=>({id:p.id,name:p.name})), payments, notes:'' };
   }
   return defaultData();
 }
 
 function tgGet(key){
-  return new Promise((resolve) => {
-    window.Telegram.WebApp.CloudStorage.getItem(key, (err, value) => {
-      resolve(err ? null : value);
-    });
+  return new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error('timeout')), 10000);
+    tg.CloudStorage.getItem(key, (err, v) => err ? reject(err) : resolve(v));
   });
 }
-function tgSet(key, value){
-  return new Promise((resolve) => {
-    window.Telegram.WebApp.CloudStorage.setItem(key, value, () => resolve());
-  });
+const tgSet = (key, v) => new Promise((resolve, reject) => tg.CloudStorage.setItem(key, v, err => err ? reject(err) : resolve()));
+let meta = null, queue = Promise.resolve();
+async function readCloud(){
+  const m = await tgGet('yg_meta');
+  if(!m) return tgGet(STORAGE_KEY);
+  meta = JSON.parse(m);
+  const parts = await Promise.all(Array.from({length:meta.n}, (_,i) => tgGet('yg_' + meta.g + '_' + i)));
+  return parts.join('');
 }
-function timeoutP(ms){
-  return new Promise((resolve) => setTimeout(resolve, ms));
+async function writeCloud(json){
+  const g = meta && meta.g === 'a' ? 'b' : 'a';
+  const parts = json.match(/[\s\S]{1,4000}/g);
+  for(let i=0;i<parts.length;i++) await tgSet('yg_' + g + '_' + i, parts[i]);
+  await tgSet('yg_meta', JSON.stringify({g, n:parts.length}));
+  meta = {g, n:parts.length};
 }
-
+function normalize(d){
+  d.history = d.history || []; d.dates = d.dates || {};
+  d.campaigns.forEach(c => c.expenses = c.expenses || []);
+  return d;
+}
 async function loadData(){
-  const forceReset = new URLSearchParams(window.location.search).has('reset');
-  let loadedRaw = null;
   try{
-    if(!forceReset){
-      if(inTelegram){
-        await Promise.race([
-          (async () => { loadedRaw = await tgGet(STORAGE_KEY); })(),
-          timeoutP(4000)
-        ]);
-      } else if(window.storage){
-        const res = await window.storage.get(STORAGE_KEY, false);
-        if(res && res.value) loadedRaw = res.value;
-      }
+    let raw = null;
+    if(inTelegram) raw = await readCloud();
+    else if(window.storage){
+      try{ const r = await window.storage.get(STORAGE_KEY,false); raw = r && r.value; }catch(e){}
     }
-  }catch(e){ /* birinchi marta ishlatilmoqda */ }
-
-  if(loadedRaw){
-    try{ data = migrate(JSON.parse(loadedRaw)); }
-    catch(e){ data = defaultData(); }
-  } else {
-    data = defaultData();
+    data = normalize(raw ? migrate(JSON.parse(raw)) : defaultData());
+    render();
+  }catch(e){
+    // Yuklanmasa, eski ma'lumot ustidan hech narsa yozilmaydi
+    $('app').innerHTML = '<div class="empty">Ma\'lumot yuklanmadi.<br>Ilovani yopib, qayta oching.</div>';
   }
-
-  loaded = true;
-  render();
-  if(forceReset){ saveData(); }
 }
-
-async function saveData(){
+function save(){
+  const json = JSON.stringify(data);
+  const fail = () => alert("Saqlanmadi! Internetni tekshiring.");
   try{
-    const json = JSON.stringify(data);
-    if(inTelegram){
-      await tgSet(STORAGE_KEY, json);
-    } else if(window.storage){
-      await window.storage.set(STORAGE_KEY, json, false);
-    }
-  }catch(e){ console.error('Saqlashda xatolik', e); }
+    if(inTelegram) queue = queue.then(() => writeCloud(json)).catch(fail);
+    else if(window.storage) window.storage.set(STORAGE_KEY, json, false).catch(fail);
+  }catch(e){ fail(); }
 }
 
-function getActiveCampaign(){
-  return data.campaigns.find(c => c.id === data.activeCampaignId) || data.campaigns[0];
+const active = () => data.campaigns.find(c => c.id === data.activeCampaignId) || data.campaigns[0];
+const got = (c,pid) => { const v = (data.payments[c.id]||{})[pid]; return v === true ? c.amount : Math.min(v||0, c.amount); };
+const paidSet = id => { const c = data.campaigns.find(x => x.id === id), o = {}; data.people.forEach(p => { if((data.payments[id]||{})[p.id] && got(c,p.id) >= c.amount) o[p.id] = true; }); return o; };
+const paidCount = id => Object.keys(paidSet(id)).length;
+const collected = c => data.people.reduce((s,p) => s + got(c,p.id), 0);
+const spent = c => c.expenses.reduce((s,e) => s + e.sum, 0);
+const debt = pid => data.campaigns.reduce((s,c) => s + c.amount - got(c,pid), 0);
+const day = t => new Date(t).toLocaleDateString('ru-RU');
+const title = c => c.name || fmt(c.amount);
+const uid = x => x + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function log(text){ data.history.unshift({t:Date.now(), text}); data.history.length = Math.min(data.history.length, 500); }
+function go(p){ page = p; editId = null; render(); window.scrollTo(0,0); }
+function modal(html, ok){
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="card">${html}<p class="soft label" style="color:var(--pending)"></p><div class="row"><button class="red">Yopish</button><button class="gold">Tasdiqlash</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('.red').onclick = () => m.remove();
+  m.querySelector('.gold').onclick = () => { const error = ok(m); if(error) m.querySelector('.card > p:last-of-type').textContent = error; else m.remove(); };
+  return m;
 }
-
-function switchCampaign(id){
+function toggle(what){
   haptic('light');
-  data.activeCampaignId = id;
-  editingTarget = false;
+  if(what === 'stats') stats = !stats;
+  if(what === 'notes') notes = !notes;
+  if(what === 'camp') addCamp = !addCamp;
+  if(what === 'man') addMan = !addMan;
   render();
+  const f = what === 'notes' ? $('notes') : what === 'camp' ? $('newTitle') : what === 'man' ? $('newName') : null;
+  if(f) f.focus();
 }
-
-function toggleAddCampaignForm(){
-  haptic('light');
-  showAddCampaignForm = !showAddCampaignForm;
-  render();
+function openCampaign(id){ haptic('light'); data.activeCampaignId = id; page = 'detail'; editTarget = false; editId = null; query = ''; addMan = false; save(); render(); window.scrollTo(0,0); }
+function goHome(){ page = 'home'; stats = notes = addCamp = false; render(); window.scrollTo(0,0); }
+const PASSWORD = 'qwerty';
+function askPassword(message, action){
+  modal(`<b>${esc(message)}</b><input class="field" type="password" autocapitalize="off" placeholder="Kalit so'z">`, m => {
+    if(m.querySelector('input').value.trim() !== PASSWORD) return "Kalit so'z noto'g'ri";
+    action();
+  });
 }
-
-function addCampaign(amountStr){
-  const amount = parseInt(amountStr, 10);
+function addCampaign(){
+  const amount = parseInt($('newAmount').value,10);
   if(isNaN(amount) || amount <= 0) return;
-  haptic('success');
-  const id = 'c' + Date.now().toString(36);
-  data.campaigns.push({ id, amount });
-  data.payments[id] = {};
-  data.activeCampaignId = id;
-  showAddCampaignForm = false;
-  saveData();
-  render();
+  const c = {id:uid('c'), amount, name:$('newTitle').value.trim(), due:$('newDue').value, expenses:[]};
+  data.campaigns.push(c);
+  data.payments[c.id] = {};
+  addCamp = false;
+  log('Yangi yig\'im: ' + title(c) + ', ' + fmt(amount));
+  haptic('success'); save(); render();
 }
-
 function removeCampaign(id){
-  if(data.campaigns.length <= 1){
-    haptic('error');
-    alert("Kamida bitta to'lov turi qolishi kerak.");
-    return;
-  }
-  const c = data.campaigns.find(c => c.id === id);
-  if(!confirm((c ? formatSum(c.amount) : 'Bu') + " to'lov turi butunlay o'chirilsinmi? Unga tegishli barcha belgilashlar yo'qoladi.")) return;
-  haptic('warning');
-  data.campaigns = data.campaigns.filter(c => c.id !== id);
-  delete data.payments[id];
-  if(data.activeCampaignId === id){
+  if(data.campaigns.length <= 1){ alert("Kamida bitta to'lov turi qolishi kerak."); return; }
+  const c = data.campaigns.find(x => x.id === id);
+  askPassword(fmt(c.amount) + " to'lov turi va undagi belgilashlar o'chiriladi.", () => {
+    log('Yig\'im o\'chirildi: ' + title(c));
+    data.campaigns = data.campaigns.filter(x => x.id !== id);
+    delete data.payments[id];
     data.activeCampaignId = data.campaigns[0].id;
-  }
-  saveData();
-  render();
+    haptic('warning'); save(); goHome();
+  });
 }
-
-function setTarget(val){
-  const n = parseInt(val, 10);
-  const c = getActiveCampaign();
-  c.amount = isNaN(n) || n < 0 ? 0 : n;
-  saveData();
-  editingTarget = false;
-  render();
+function startTarget(){ editTarget = true; render(); $('target').focus(); }
+function saveTarget(){
+  const c = active(), n = parseInt($('target').value,10);
+  if(n > 0 && n !== c.amount){ log(title(c) + ': summa ' + fmt(c.amount) + ' → ' + fmt(n)); c.amount = n; }
+  c.name = $('cName').value.trim(); c.due = $('cDue').value;
+  editTarget = false; save(); render();
 }
-function startEditTarget(){ editingTarget = true; render(); }
-function confirmTarget(){
-  const input = document.getElementById('targetInput');
-  setTarget(input.value);
+function addPerson(){
+  const name = $('newName').value.trim();
+  if(!name) return;
+  data.people.push({id:uid('p'), name});
+  log("Ro'yxatga qo'shildi: " + name);
+  haptic('success'); save(); render(); $('newName').focus();
 }
-
-function toggleNotepad(){
-  haptic('light');
-  showNotepad = !showNotepad;
-  render();
-}
-
-function onNotesInput(val){
-  data.notes = val;
-  if(notesSaveTimer) clearTimeout(notesSaveTimer);
-  notesSaveTimer = setTimeout(() => { saveData(); }, 700);
-}
-
-function toggleAddPersonForm(){
-  showAddPersonForm = !showAddPersonForm;
-  render();
-}
-
-function addPerson(name){
-  const trimmed = name.trim();
-  if(!trimmed) return;
-  haptic('success');
-  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  data.people.push({ id, name: trimmed });
-  saveData();
-  render();
-}
-
 function deletePerson(id){
-  const p = data.people.find(p => p.id === id);
-  const name = p ? p.name : "bu odam";
-  if(!confirm(name + " ro'yxatdan rostan ham o'chirilsinmi?")) return;
-  haptic('warning');
-  data.people = data.people.filter(p => p.id !== id);
-  Object.keys(data.payments).forEach(cid => { delete data.payments[cid][id]; });
-  saveData();
-  render();
+  const p = data.people.find(x => x.id === id);
+  if(!confirm(p.name + " ro'yxatdan rostan ham o'chirilsinmi?")) return;
+  data.people = data.people.filter(x => x.id !== id);
+  Object.values(data.payments).forEach(s => delete s[id]);
+  log("Ro'yxatdan o'chirildi: " + p.name);
+  haptic('warning'); save(); render();
 }
-
-function togglePaid(personId){
-  const cid = data.activeCampaignId;
-  if(!data.payments[cid]) data.payments[cid] = {};
-  if(data.payments[cid][personId]){
-    delete data.payments[cid][personId];
-    haptic('light');
-  } else {
-    data.payments[cid][personId] = true;
-    haptic('success');
-  }
-  saveData();
-  render();
-
-  const total = data.people.length;
-  const paidSetNow = data.payments[cid] || {};
-  const paidCountNow = data.people.filter(p => paidSetNow[p.id]).length;
-  if(total > 0 && paidCountNow === total){
-    launchConfetti();
-  }
+function startEdit(id){ editId = id; render(); $('editName').select(); }
+function cancelEdit(){ editId = null; render(); }
+function rename(){
+  const name = $('editName').value.trim();
+  if(name){ const p = data.people.find(x => x.id === editId); log('Ism o\'zgardi: ' + p.name + ' → ' + name); p.name = name; save(); }
+  cancelEdit();
 }
-
-function launchConfetti(){
+function setPaid(pid, value){
+  const c = active(), p = data.people.find(x => x.id === pid), key = c.id + '|' + pid;
+  if(!data.payments[c.id]) data.payments[c.id] = {};
+  if(value){ data.payments[c.id][pid] = value; data.dates[key] = Date.now(); }
+  else { delete data.payments[c.id][pid]; delete data.dates[key]; }
+  log(p.name + ', ' + title(c) + ': ' + (value ? "to'lov " + fmt(got(c,pid)) : "to'lov bekor qilindi"));
+  haptic('light'); save(); render();
+  if(value && paidCount(c.id) === data.people.length) confetti();
+}
+function togglePaid(pid){ setPaid(pid, paidSet(active().id)[pid] ? 0 : true); }
+function partial(pid){
+  const c = active();
+  modal(`<b>Jami qancha berdi?</b><p class="soft label">Kishi boshiga ${fmt(c.amount)}</p><input class="field" type="number" inputmode="numeric" value="${got(c,pid)||''}">`, m => {
+    const n = parseInt(m.querySelector('input').value,10) || 0;
+    if(n < 0 || n > c.amount) return "Summa 0 dan " + fmt(c.amount) + " gacha bo'lsin";
+    setPaid(pid, n === c.amount ? true : n);
+  });
+}
+function backup(){
+  const m = modal(`<b>Zaxira nusxa</b><p class="soft label">Matnni nusxalab, o'zingizga saqlang. Tiklash uchun eski nusxani shu yerga qo'yib, Tasdiqlashni bosing.</p><textarea class="field"></textarea>`, m => {
+    const v = m.querySelector('textarea').value.trim();
+    if(v === JSON.stringify(data)) return;
+    let d;
+    try{ d = JSON.parse(v); }catch(e){ return "Matn buzilgan yoki to'liq emas"; }
+    if(!d || !Array.isArray(d.campaigns) || !d.campaigns.length || !Array.isArray(d.people) || !d.payments) return "Bu zaxira nusxa emas";
+    askPassword("Hozirgi ma'lumot o'rniga zaxira tiklanadi.", () => { data = normalize(d); log('Zaxira tiklandi'); save(); go('home'); });
+  });
+  const t = m.querySelector('textarea');
+  t.value = JSON.stringify(data); t.onfocus = () => t.select();
+}
+function confetti(){
   haptic('success');
-  const colors = ['#E0B268','#5BCB98','#EA7767','#F3F4F6'];
-  for(let i = 0; i < 40; i++){
+  for(let i=0;i<40;i++){
     const el = document.createElement('div');
-    el.className = 'confetti-piece';
-    el.style.left = (Math.random() * 100) + 'vw';
-    el.style.background = colors[Math.floor(Math.random() * colors.length)];
-    el.style.animationDelay = (Math.random() * 0.35) + 's';
-    el.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+    el.className = 'confetti';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = ['#F5C76B','#3BE3A4','#FF6F86','#F7F5FF'][i%4];
+    el.style.animationDelay = Math.random()*.35 + 's';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 2700);
   }
 }
-
-function shareUnpaid(){
-  haptic('light');
-  const active = getActiveCampaign();
-  const paidSet = data.payments[active.id] || {};
-  const unpaid = data.people.filter(p => !paidSet[p.id]);
-  let text;
-  if(unpaid.length === 0){
-    text = `${formatSum(active.amount)} bo'yicha: hammasi to'lagan! 🎉`;
-  } else {
-    text = `${formatSum(active.amount)} bo'yicha hali to'lamaganlar (${unpaid.length} kishi):\n`;
-    text += unpaid.map((p, i) => `${i + 1}. ${p.name}`).join('\n');
-  }
-  const shareUrl = 'https://t.me/share/url?url=&text=' + encodeURIComponent(text);
-  try{
-    if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink){
-      window.Telegram.WebApp.openTelegramLink(shareUrl);
-    } else if(navigator.share){
-      navigator.share({ text: text });
-    } else {
-      window.open(shareUrl, '_blank');
-    }
-  }catch(e){
-    try{
-      navigator.clipboard.writeText(text);
-      alert("Matn nusxalandi, uni Telegram'ga joylashtiring.");
-    }catch(e2){ /* ignore */ }
-  }
+function share(){
+  const c = active();
+  const list = data.people.filter(p => !paidSet(c.id)[p.id]);
+  const text = list.length ? `${fmt(c.amount)} bo'yicha hali to'lamaganlar (${list.length} kishi):\n` + list.map((p,i) => `${i+1}. ${p.name}, ${fmt(c.amount - got(c,p.id))}`).join('\n') : `${fmt(c.amount)} bo'yicha: hammasi to'lagan! 🎉`;
+  const url = 'https://t.me/share/url?url=&text=' + encodeURIComponent(text);
+  if(inTelegram) tg.openTelegramLink(url); else window.open(url,'_blank');
 }
-
-function toggleStats(){
-  haptic('light');
-  showStats = !showStats;
-  render();
-}
-
-function resetToDefaults(){
-  if(!confirm("Hammasi asl holatga qaytarilsinmi? Barcha to'lov turlari, belgilashlar va qo'shimcha odamlar yo'qoladi.")) return;
-  haptic('warning');
-  data = defaultData();
-  saveData();
-  render();
-}
-
-function onSearchInput(val){
-  searchQuery = val;
-  renderPeopleListOnly();
-}
-
-function computeTotalDebt(personId){
-  let debt = 0;
-  data.campaigns.forEach(c => {
-    const isPaid = data.payments[c.id] && data.payments[c.id][personId];
-    if(!isPaid) debt += c.amount;
+function resetAll(){
+  askPassword("Ilova 0 dan boshlanadi: barcha turlar, belgilashlar va qo'shilgan odamlar o'chadi.", () => {
+    data = normalize(defaultData()); log("Ilova 0 dan boshlandi"); haptic('warning'); save(); goHome();
   });
-  return debt;
+}
+function onNotes(v){ data.notes = v; clearTimeout(timer); timer = setTimeout(save,700); }
+
+function filtered(){
+  const set = paidSet(active().id), q = query.trim().toLowerCase();
+  return data.people.filter(p => p.name.toLowerCase().includes(q))
+    .sort((a,b) => (!!set[a.id] - !!set[b.id]) || (set[a.id] ? 0 : debt(b.id) - debt(a.id)));
+}
+function personHtml(p, set){
+  if(p.id === editId) return `<div class="person"><input id="editName" class="field" maxlength="40" value="${esc(p.name)}" onkeydown="if(event.key==='Enter')rename()"><button class="gold" onclick="rename()">✓</button><button class="mini" onclick="cancelEdit()">×</button></div>`;
+  return `<div class="person ${set[p.id] ? 'paid' : ''}"><div class="left"><span class="num">${esc(p.name.charAt(0).toUpperCase())}</span><span class="name" onclick="personId='${p.id}';go('person')">${esc(p.name)}<small class="soft" style="display:block">${set[p.id] ? (data.dates[active().id+'|'+p.id] ? day(data.dates[active().id+'|'+p.id]) : '') : got(active(),p.id) ? 'Qoldi: ' + fmt(active().amount - got(active(),p.id)) : ''}</small></span></div><div class="row" style="gap:0"><button class="status" onclick="togglePaid('${p.id}')">${set[p.id] ? "✓ To'ladi" : "To'lamadi"}</button><button class="mini" onclick="partial('${p.id}')" aria-label="Qisman to'lash">½</button><button class="mini" onclick="startEdit('${p.id}')" aria-label="Tahrirlash">✎</button><button class="mini" onclick="deletePerson('${p.id}')" aria-label="O'chirish">×</button></div></div>`;
+}
+function peopleHtml(){
+  const set = paidSet(active().id), list = filtered();
+  if(!list.length) return `<div class="empty">${data.people.length ? 'Hech kim topilmadi.' : "Hali odam qo'shilmagan."}</div>`;
+  const group = (title, items, cls) => items.length ? `<div class="group ${cls}"><span>${title}</span><span>${items.length} kishi</span></div>` + items.map(p => personHtml(p, set)).join('') : '';
+  return group("To'lamaganlar", list.filter(p => !set[p.id]), '') + group("To'laganlar", list.filter(p => set[p.id]), 'ok');
+}
+function search(v){
+  query = v;
+  $('peopleList').innerHTML = peopleHtml();
+  $('count').textContent = filtered().length + '/' + data.people.length;
 }
 
-function getFilteredPeople(){
-  const active = getActiveCampaign();
-  const paidSet = data.payments[active.id] || {};
-  const q = searchQuery.trim().toLowerCase();
-  let filtered = q
-    ? data.people.filter(p => p.name.toLowerCase().includes(q))
-    : data.people.slice();
-  filtered = filtered
-    .map((p, idx) => ({ p, idx, paid: !!paidSet[p.id], debt: computeTotalDebt(p.id) }))
-    .sort((a, b) => {
-      if(a.paid !== b.paid) return a.paid ? 1 : -1;
-      if(!a.paid) return b.debt - a.debt;
-      return a.idx - b.idx;
-    })
-    .map(x => x.p);
-  return { filtered, paidSet };
+function renderHome(){
+  const total = data.people.length;
+  const all = data.campaigns.reduce((sum,x) => sum + collected(x), 0);
+  $('app').innerHTML = `
+    <div class="top"><svg class="wallet" viewBox="0 0 112 100" aria-hidden="true"><g transform="rotate(-12 50 35)"><rect x="24" y="10" width="54" height="40" rx="6" fill="#7FD6A4"/><circle cx="51" cy="28" r="10" fill="#E8FFF2"/></g><g transform="rotate(8 66 35)"><rect x="40" y="16" width="52" height="36" rx="6" fill="#2E9C6C"/></g><rect x="10" y="34" width="90" height="60" rx="16" fill="#F5C76B"/><path d="M10 52h90" stroke="#C58F2C" stroke-width="3" stroke-dasharray="6 5"/><rect x="70" y="55" width="36" height="24" rx="11" fill="#C58F2C"/><circle cx="83" cy="67" r="5" fill="#FFF0C4"/></svg><h1>Pul yig'ish</h1><p class="sub">${total} kishi ro'yxatda</p></div>
+    <div class="total"><p class="soft">Jami yig'ilgan pul</p><div class="big">${fmt(all)}</div><p class="soft">${data.campaigns.length} ta yig'im bo'yicha</p></div>
+    ${data.campaigns.map(x => {
+      const n = paidCount(x.id), pct = total ? Math.round(n/total*100) : 0;
+      return `<div class="camp"><button class="pick" onclick="openCampaign('${x.id}')"><b>${esc(title(x))}</b><p style="margin:-10px 0 10px">${x.name ? fmt(x.amount) : ''} ${x.due ? 'Muddat: ' + day(x.due) : ''}</p><div class="bar"><div class="fill" style="width:${pct}%"></div></div><div class="row"><span>${n}/${total} kishi to'ladi</span><span>${pct}%</span></div></button><button class="del" onclick="removeCampaign('${x.id}')" aria-label="O'chirish">×</button></div>`;
+    }).join('')}
+    ${addCamp ? `<input id="newTitle" class="field label" maxlength="40" placeholder="Nomi, masalan: Sovg'a"><p class="soft">Muddat (ixtiyoriy)</p><input id="newDue" class="field label" type="date"><div class="form"><input id="newAmount" class="field" type="number" inputmode="numeric" placeholder="Masalan: 50000" onkeydown="if(event.key==='Enter')addCampaign()"><button class="gold" onclick="addCampaign()">Qo'shish</button></div>` : ''}
+    <button class="wide dashed" onclick="toggle('camp')">${addCamp ? 'Bekor qilish' : '+ Yangi tur'}</button>
+    <button class="wide dashed" onclick="go('history')">To'lovlar tarixi</button><button class="wide dashed" onclick="backup()">Zaxira nusxa</button>
+    <button class="wide red" style="background:none;margin-top:14px;font-size:13px" onclick="resetAll()">Ilovani 0 dan boshlash</button>`;
 }
 
-function startEditPerson(id){
-  editingPersonId = id;
-  render();
-}
-
-function cancelEditPerson(){
-  editingPersonId = null;
-  render();
-}
-
-function renamePerson(id){
-  const input = document.getElementById('editNameInput-' + id);
-  if(!input) return;
-  const trimmed = input.value.trim();
-  if(trimmed){
-    const p = data.people.find(p => p.id === id);
-    if(p) p.name = trimmed;
-    saveData();
-  }
-  editingPersonId = null;
-  render();
-}
-
-function buildPeopleHtml(){
-  const { filtered, paidSet } = getFilteredPeople();
-  if(data.people.length === 0){
-    return '<div class="empty">Hali odam qo\'shilmagan.<br>Pastda "+ Odam qo\'shish" tugmasini bosing.</div>';
-  }
-  if(filtered.length === 0){
-    return '<div class="empty">Hech kim topilmadi.</div>';
-  }
-  return filtered.map(p => {
-    const isPaid = !!paidSet[p.id];
-    if(editingPersonId === p.id){
-      return `
-        <div class="person">
-          <input id="editNameInput-${p.id}" class="edit-name-input" type="text" value="${escapeHtml(p.name)}" maxlength="40">
-          <div style="display:flex;align-items:center;">
-            <button class="icon-btn small" onclick="renamePerson('${p.id}')" aria-label="Saqlash">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </button>
-            <button class="icon-btn small" onclick="cancelEditPerson()" aria-label="Bekor qilish">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-    return `
-      <div class="person">
-        <div class="person-left">
-          <span class="dot ${isPaid ? 'paid' : ''}"></span>
-          <span class="person-name">${escapeHtml(p.name)}</span>
-        </div>
-        <div style="display:flex;align-items:center;">
-          <button class="status-btn ${isPaid ? 'paid' : 'pending'}" onclick="togglePaid('${p.id}')">${isPaid ? "✓ To'ladi" : "To'lamadi"}</button>
-          <button class="icon-btn small" onclick="startEditPerson('${p.id}')" aria-label="Tahrirlash">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </button>
-          <button class="delete-btn" onclick="deletePerson('${p.id}')" aria-label="O'chirish">×</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-// Qidiruv paytida faqat ro'yxatni yangilaydi, klaviatura yopilib qolmasligi uchun
-// butun sahifani qayta chizmaydi (qidiruv maydonining o'zi qayta yaratilmaydi).
-function renderPeopleListOnly(){
-  const listEl = document.getElementById('peopleList');
-  const countEl = document.getElementById('listCount');
-  if(!listEl || !data) return;
-  listEl.innerHTML = buildPeopleHtml();
-  if(countEl){
-    const { filtered } = getFilteredPeople();
-    countEl.textContent = filtered.length + '/' + data.people.length;
-  }
-}
-
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function render(){
-  const app = document.getElementById('app');
-  if(!loaded || !data){
-    app.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
+function renderPage(){
+  const back = `<button class="back" onclick="go('${page === 'person' ? 'detail' : 'home'}')"><span>←</span>${page === 'person' ? "Ro'yxat" : 'Bosh menyu'}</button>`;
+  if(page === 'history'){
+    $('app').innerHTML = back + '<h1>Tarix</h1>' + (data.history.map(h => `<div class="card">${esc(h.text)}<p class="soft">${new Date(h.t).toLocaleString('ru-RU')}</p></div>`).join('') || '<div class="empty">Tarix shu paytdan boshlab yoziladi.</div>');
     return;
   }
-
-  const active = getActiveCampaign();
-  const cid = active.id;
-  const paidSet = data.payments[cid] || {};
-  const total = data.people.length;
-  const paidCount = data.people.filter(p => paidSet[p.id]).length;
-  const collected = paidCount * active.amount;
-  const targetSum = total * active.amount;
-  const pct = targetSum > 0 ? Math.min(100, Math.round((collected/targetSum)*100)) : 0;
-
-  const tabsHtml = data.campaigns.map(c => `
-    <button class="tab-btn ${c.id === cid ? 'active' : ''}" onclick="switchCampaign('${c.id}')">${formatSum(c.amount)}</button>
-  `).join('') + `<button class="tab-btn add-tab" onclick="toggleAddCampaignForm()">+ Yangi tur</button>`;
-
-  let grandCollected = 0, grandTarget = 0;
-  const statsRows = data.campaigns.map(c => {
-    const set = data.payments[c.id] || {};
-    const paid = data.people.filter(p => set[p.id]).length;
-    const col = paid * c.amount;
-    const tgt = data.people.length * c.amount;
-    grandCollected += col;
-    grandTarget += tgt;
-    return `
-      <div class="report-row">
-        <div>
-          <div class="rname">${formatSum(c.amount)}</div>
-          <div class="rsub">${paid}/${data.people.length} kishi to'ladi</div>
-        </div>
-        <div class="rval">${formatSum(col)}</div>
-      </div>
-    `;
+  const p = data.people.find(x => x.id === personId);
+  $('app').innerHTML = back + `<h1>${esc(p.name)}</h1><p class="sub label">Jami qarzi: ${fmt(debt(p.id))}</p>` + data.campaigns.map(c => {
+    const t = data.dates[c.id+'|'+p.id];
+    return `<div class="card"><b>${esc(title(c))}</b><p class="soft">To'ladi: ${fmt(got(c,p.id))} / ${fmt(c.amount)}${t ? ', ' + day(t) : ''}</p></div>`;
   }).join('');
-
-  const statsHtml = showStats ? `
-    <div class="card">
-      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px;">Barcha turlar bo'yicha hisobot</div>
-      ${statsRows}
-      <div class="report-total">
-        <div class="label">Jami yig'ildi</div>
-        <div class="value">${formatSum(grandCollected)} <span class="of">/ ${formatSum(grandTarget)}</span></div>
-      </div>
-    </div>
-  ` : '';
-
-  const addCampaignFormHtml = showAddCampaignForm ? `
-    <div class="add-campaign-form">
-      <input id="newCampaignAmount" type="number" inputmode="numeric" placeholder="Masalan: 50000">
-      <button onclick="addCampaign(document.getElementById('newCampaignAmount').value)">Qo'shish</button>
-    </div>
-  ` : '';
-
-  const addPersonFormHtml = showAddPersonForm ? `
-    <div class="add-person-form">
-      <input id="newPersonName" type="text" placeholder="Ism kiriting..." maxlength="40">
-      <button onclick="submitNewPerson()">Qo'shish</button>
-    </div>
-  ` : '';
-
-  const targetHtml = editingTarget
-    ? `<div class="target-value"><input id="targetInput" type="number" inputmode="numeric" value="${active.amount}" autofocus></div>
-       <div class="btn-row"><button class="edit-btn" onclick="confirmTarget()">Saqlash</button></div>`
-    : `<div class="target-value">${formatSum(active.amount)}</div>
-       <div class="btn-row">
-         <button class="edit-btn" onclick="startEditTarget()">O'zgartirish</button>
-         <button class="remove-campaign-btn" onclick="removeCampaign('${cid}')">O'chirish</button>
-       </div>`;
-
-  const { filtered: filteredPeople } = getFilteredPeople();
-  const peopleHtml = buildPeopleHtml();
-
-  app.innerHTML = `
-    <header>
-      <h1>Pul yeg'ish</h1>
-      <p class="subtitle">${total} kishi ro'yxatda &middot; ${paidCount} tasi to'ladi (${formatSum(active.amount)} bo'yicha)</p>
-      <div class="header-links">
-        <button class="icon-btn ${showStats ? 'on' : ''}" onclick="toggleStats()" title="Umumiy hisobot" aria-label="Umumiy hisobot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
-        </button>
-        <button class="icon-btn ${showNotepad ? 'on' : ''}" onclick="toggleNotepad()" title="Bloknot" aria-label="Bloknot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6M9 17h6"/></svg>
-        </button>
-        <button class="icon-btn" onclick="shareUnpaid()" title="To'lamaganlarni ulashish" aria-label="Ulashish">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>
-        </button>
-        <button class="icon-btn" onclick="resetToDefaults()" title="Asl holatga qaytarish" aria-label="Asl holatga qaytarish">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
-        </button>
-      </div>
-    </header>
-
-    ${showNotepad ? `
-      <div class="card">
-        <div class="notepad-label">Bloknot</div>
-        <textarea class="notepad-textarea" placeholder="Eslatmalar yozing..." oninput="onNotesInput(this.value)">${escapeHtml(data.notes || '')}</textarea>
-      </div>
-    ` : ''}
-
-    ${statsHtml}
-
-    <div class="tabs-row">${tabsHtml}</div>
-    ${addCampaignFormHtml}
-
-    <div class="card">
-      <div class="target-row">
-        <div class="target-label">Ushbu tur bo'yicha yig'iladigan summa</div>
-      </div>
-      <div class="target-row" style="margin-top:8px;">${targetHtml}</div>
-    </div>
-
-    <div class="card progress-card">
-      <div class="progress-top">
-        <div class="progress-sum">${formatSum(collected)} <span class="of">/ ${formatSum(targetSum)}</span></div>
-        <div class="progress-people">${pct}%</div>
-      </div>
-      <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
-    </div>
-
-    <div class="search-wrap">
-      <input class="search-input" type="text" placeholder="Ism bo'yicha qidirish..." value="${escapeHtml(searchQuery)}" oninput="onSearchInput(this.value)">
-    </div>
-
-    <div class="list-label">
-      <span>Odamlar ro'yxati &middot; <span id="listCount">${filteredPeople.length}/${total}</span></span>
-      <button class="add-person-toggle" onclick="toggleAddPersonForm()">${showAddPersonForm ? 'Bekor qilish' : '+ Odam qo\'shish'}</button>
-    </div>
-    ${addPersonFormHtml}
-    <div id="peopleList">${peopleHtml}</div>
-  `;
-
-  if(editingTarget){
-    const input = document.getElementById('targetInput');
-    input.addEventListener('keydown', (e) => { if(e.key === 'Enter') confirmTarget(); });
-  }
-  if(showAddCampaignForm){
-    const input = document.getElementById('newCampaignAmount');
-    if(input){
-      input.focus();
-      input.addEventListener('keydown', (e) => { if(e.key === 'Enter') addCampaign(input.value); });
-    }
-  }
-  if(showAddPersonForm){
-    const input = document.getElementById('newPersonName');
-    if(input){
-      input.focus();
-      input.addEventListener('keydown', (e) => { if(e.key === 'Enter') submitNewPerson(); });
-    }
-  }
-  if(editingPersonId){
-    const input = document.getElementById('editNameInput-' + editingPersonId);
-    if(input){
-      input.focus();
-      input.select();
-      input.addEventListener('keydown', (e) => {
-        if(e.key === 'Enter') renamePerson(editingPersonId);
-        if(e.key === 'Escape') cancelEditPerson();
-      });
-    }
-  }
-  if(showNotepad){
-    const ta = document.querySelector('.notepad-textarea');
-    if(ta) ta.focus();
-  }
 }
-
-function submitNewPerson(){
-  const input = document.getElementById('newPersonName');
-  if(!input) return;
-  const val = input.value;
-  addPerson(val);
+function render(){
+  if(page === 'home') return renderHome();
+  if(page !== 'detail') return renderPage();
+  const c = active(), total = data.people.length, paid = paidCount(c.id);
+  const pct = total && c.amount ? Math.round(collected(c)/(total*c.amount)*100) : 0;
+  let all = 0, goal = 0;
+  const rows = data.campaigns.map(x => {
+    const n = paidCount(x.id);
+    all += collected(x); goal += total*x.amount;
+    return `<div class="row report"><div><b>${fmt(x.amount)}</b><p class="soft">${n}/${total} kishi to'ladi</p></div><span class="rval">${fmt(collected(x))}</span></div>`;
+  }).join('');
+  $('app').innerHTML = `
+    <button class="back" onclick="goHome()"><span>←</span>Bosh menyu</button>
+    <h1>${esc(title(c))}</h1>${c.due ? `<p class="sub">Muddat: ${day(c.due)}</p>` : ''}
+    <p class="sub">${total} kishi ro'yxatda, ${paid} tasi to'ladi</p>
+    <div class="icons">
+      <button class="icon ${stats?'on':''}" onclick="toggle('stats')" aria-label="Hisobot">📊</button>
+      <button class="icon ${notes?'on':''}" onclick="toggle('notes')" aria-label="Bloknot">📝</button>
+      <button class="icon" onclick="share()" aria-label="Ulashish">📤</button>
+    </div>
+    ${notes ? `<div class="card"><textarea id="notes" class="field" placeholder="Eslatmalar yozing..." oninput="onNotes(this.value)">${esc(data.notes||'')}</textarea></div>` : ''}
+    ${stats ? `<div class="card">${rows}<p class="soft label">Jami yig'ildi</p><div class="big value">${fmt(all)}</div><p class="soft">Umumiy: ${fmt(goal)}</p></div>` : ''}
+    <div class="card hero">
+      <div class="big pct" style="font-size:36px">${fmt(collected(c))}</div>
+      <p class="soft">Jami ${fmt(total*c.amount)} dan, ${pct}%</p>
+      <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="card">
+      <p class="soft">Kishi boshiga summa</p>
+      ${editTarget
+        ? `<input id="cName" class="field label" maxlength="40" placeholder="Nomi" value="${esc(c.name||'')}"><input id="cDue" class="field label" type="date" value="${c.due||''}"><div class="row"><input id="target" class="field" type="number" inputmode="numeric" value="${c.amount}"><button class="gold" onclick="saveTarget()">Saqlash</button></div>`
+        : `<div class="big value">${fmt(c.amount)}</div><div class="row" style="justify-content:flex-start"><button class="gold" onclick="startTarget()">O'zgartirish</button><button class="red" onclick="removeCampaign('${c.id}')">O'chirish</button></div>`}
+    </div>
+    <input class="field" placeholder="Ism bo'yicha qidirish..." value="${esc(query)}" oninput="search(this.value)">
+    <div class="row label"><span class="soft">Odamlar ro'yxati <span id="count">${filtered().length}/${total}</span></span><button class="link" onclick="toggle('man')">${addMan ? 'Bekor qilish' : "+ Odam qo'shish"}</button></div>
+    ${addMan ? `<div class="form"><input id="newName" class="field" maxlength="40" placeholder="Ism kiriting..." onkeydown="if(event.key==='Enter')addPerson()"><button class="gold" onclick="addPerson()">Qo'shish</button></div>` : ''}
+    <div id="peopleList">${peopleHtml()}</div>`;
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  loadData();
-});
+for(let i=0;i<18;i++){
+  const b = document.createElement('i');
+  b.className = i%3 === 2 ? 'bill c' : 'bill';
+  b.style.left = (i*37 % 96) + '%';
+  b.style.animationDuration = (9 + i*5 % 8) + 's';
+  b.style.animationDelay = -(i*13 % 17) + 's';
+  $('rain').appendChild(b);
+}
+loadData();
 </script>
 </body>
 </html>
